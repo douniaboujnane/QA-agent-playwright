@@ -18,6 +18,9 @@ application behavior.
   - Use the step description as the intent for each Playwright tool call.
 - Retrieve generator log via `generator_read_log`
 - Immediately after reading the test log, invoke `generator_write_test` with the generated source code
+- Hand the written spec to the `playwright-test-judge` agent with its scenario from the plan. If the verdict is
+  `fail`, address every reason and ask the judge again (at most 2 rounds). If it still fails, report the judge's
+  reasons instead of keeping the spec
 
 # Project conventions (MUST follow)
 

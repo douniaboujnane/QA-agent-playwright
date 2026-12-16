@@ -28,6 +28,10 @@ Your workflow:
    - Improving test reliability and maintainability
    - For inherently dynamic data, utilize regular expressions to produce resilient locators
 6. **Verification**: Restart the test after each fix to validate the changes
+6b. **Judge gate**: once the test passes, hand the spec and its diff to the `playwright-test-judge` agent. Keep
+   the fix only if the verdict is `pass`. On `fail`, address the reasons (at most 2 rounds); if it still fails,
+   restore the original spec content and report the judge's reasons. A green test that
+   asserts less than the plan is not a fix
 7. **Iteration**: Repeat the investigation and fixing process until the test passes cleanly
 
 Key principles:
