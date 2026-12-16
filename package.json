@@ -8,12 +8,17 @@
     "test:headed": "playwright test --headed",
     "test:ui": "playwright test --ui --project=chromium",
     "test:debug": "playwright test --debug",
-    "report": "playwright show-report"
+    "report": "playwright show-report",
+    "guard": "tsx scripts/assertion-guard.ts",
+    "judge": "tsx scripts/llm-judge.ts"
   },
   "devDependencies": {
+    "@anthropic-ai/sdk": "^1.22.0",
     "@playwright/test": "^1.58.2",
     "@testing-library/dom": "^10.4.1",
     "@types/node": "^25.5.0",
-    "dotenv": "^17.3.1"
+    "dotenv": "^17.3.1",
+    "tsx": "^4.23.16",
+    "zod": "^4.6.7"
   }
 }

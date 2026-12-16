@@ -14,6 +14,22 @@ Playwright end-to-end test suite powered by AI agents for automated test plannin
 | `playwright-test-planner` | Explores the app and writes `specs/test.plan.md` |
 | `playwright-test-generator` | Reads the plan, replays steps in a real browser, writes `.spec.ts` files |
 | `playwright-test-healer` | Runs failing tests, debugs and fixes selectors/assertions |
+| `playwright-test-judge` | LLM-as-judge: scores each generated or healed spec against the test plan and blocks changes that weaken it |
+
+## Test quality gate (LLM-as-judge)
+
+A self-healing agent can make a red test green by asserting less. Two checks stop that:
+
+1. **Judge in the agent loop**: the generator and the healer hand every spec they write or fix to
+   `playwright-test-judge`, which scores it 0-2 on five criteria (plan coverage, assertion integrity,
+   selector robustness, skip justification, conventions). A change is kept only if it scores 8/10 or more
+   with full marks on assertion integrity; otherwise the agent retries (2 rounds max) or reports why.
+2. **CI on every pull request** (`.github/workflows/test-quality-gate.yml`):
+   - `npm run guard`: deterministic diff check that fails when a spec loses `expect(` calls or gains a
+     `test.fixme`/`test.skip` without an explaining comment.
+   - `npm run judge`: the same rubric run with the Claude API on each changed spec, with structured JSON
+     output and the pass/fail rule applied in code. Writes `judge-report.json`. Needs the
+     `ANTHROPIC_API_KEY` repository secret and skips cleanly without it.
 
 ## Setup
 

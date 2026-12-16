@@ -1,0 +1,39 @@
+name: Test quality gate
+
+on:
+  pull_request:
+    paths:
+      - "specs/**"
+      - "scripts/**"
+      - ".claude/agents/**"
+
+jobs:
+  gate:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+
+      - run: npm ci
+
+      - name: Assertion guard (no removed assertions, no unexplained skips)
+        run: npx tsx scripts/assertion-guard.ts origin/${{ github.base_ref }}
+
+      - name: LLM-as-judge (rubric scoring against the test plan)
+        env:
+          ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}
+        run: npx tsx scripts/llm-judge.ts origin/${{ github.base_ref }}
+
+      - name: Upload judge report
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: judge-report
+          path: judge-report.json
+          if-no-files-found: ignore
